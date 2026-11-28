@@ -20,7 +20,7 @@ const media = window.matchMedia('(prefers-color-scheme: dark)');
 const listeners = new Set<() => void>();
 let preference = stored();
 
-function apply() {
+function apply(): void {
   const dark = preference === 'dark' || (preference === 'system' && media.matches);
   document.documentElement.classList.toggle('dark', dark);
   document
@@ -32,7 +32,7 @@ media.addEventListener('change', () => {
   if (preference === 'system') apply();
 });
 
-export function setThemePreference(next: ThemePreference) {
+export function setThemePreference(next: ThemePreference): void {
   preference = next;
   try {
     if (next === 'system') localStorage.removeItem(STORAGE_KEY);
@@ -44,13 +44,13 @@ export function setThemePreference(next: ThemePreference) {
   listeners.forEach(l => l());
 }
 
-function subscribe(cb: () => void) {
+function subscribe(cb: () => void): () => void {
   listeners.add(cb);
   return () => listeners.delete(cb);
 }
 
 /** Current preference plus a cycler (system -> light -> dark -> system). */
-export function useTheme() {
+export function useTheme(): { theme: ThemePreference; cycle: () => void } {
   const theme = useSyncExternalStore(subscribe, () => preference);
   const cycle = useCallback(() => {
     setThemePreference(theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system');
